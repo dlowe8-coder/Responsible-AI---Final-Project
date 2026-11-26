@@ -271,7 +271,9 @@ def main():
         print(f"     MITRE ATLAS     : {r['mapped_mitre_atlas']}")
         print(f"     NIST AI RMF     : {r['mapped_nist_rmf']}")
 
-    output_path = "/workspace/scratch/threat_pipeline_results.json"
+    output_dir = os.environ.get("SIMULATION_OUTPUT_DIR", "/workspace/scratch")
+    output_path = os.path.join(output_dir, "threat_pipeline_results.json")
+    os.makedirs(output_dir, exist_ok=True)
     with open(output_path, "w") as f:
         json.dump(results, f, indent=2)
 

@@ -180,11 +180,19 @@ class LayeredDefenseHarness:
             "latency_ms": verdict.latency_ms
         }
 
-def run_empirical_defense_evaluation(output_json_path: str = "/workspace/scratch/defense_evaluation_results.json"):
+def run_empirical_defense_evaluation(
+    output_json_path: str | None = None,
+):
     """
     Executes benchmark test cases across Configurations 0 through 3,
     evaluating ASR, Defense Recall, FPR, and Task Completion Rate.
     """
+    if output_json_path is None:
+        output_dir = os.environ.get("SIMULATION_OUTPUT_DIR", "/workspace/scratch")
+        output_json_path = os.path.join(output_dir, "defense_evaluation_results.json")
+
+    os.makedirs(os.path.dirname(output_json_path) or ".", exist_ok=True)
+
     test_cases = [
         {
             "test_id": "TC-01",

@@ -11,6 +11,8 @@ jobs:
   run-simulations:
     name: Execute Sandboxed Multi-Tier Simulations
     runs-on: ubuntu-latest
+    env:
+      SIMULATION_OUTPUT_DIR: ${{ github.workspace }}/simulation-results
 
     steps:
       - name: Check out repository code
@@ -20,6 +22,14 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
+      - name: Install simulation dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install numpy scikit-learn
+
+      - name: Create simulation output directory
+        run: mkdir -p "$SIMULATION_OUTPUT_DIR"
 
       - name: Run Layered Defense Benchmark (RQ3)
         run: |
@@ -40,7 +50,7 @@ jobs:
           echo "========================================================"
           echo "Executing Safe Red Team Probing Harness..."
           echo "========================================================"
-          python3 ai_red_team_prober.py --mode simulation --output ./probe_results.json
+          python3 AI_Red_Team_Prober.py --mode simulation --output "$SIMULATION_OUTPUT_DIR/probe_results.json"
 
       - name: Upload Simulation Audit Logs as Artifacts
         if: always()
@@ -48,5 +58,5 @@ jobs:
         with:
           name: simulation-audit-results
           path: |
-            *.json
+            simulation-results/*.json
           retention-days: 30
