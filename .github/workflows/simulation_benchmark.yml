@@ -1,0 +1,52 @@
+name: AI Safety & Defense Simulation Benchmark
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  run-simulations:
+    name: Execute Sandboxed Multi-Tier Simulations
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run Layered Defense Benchmark (RQ3)
+        run: |
+          echo "========================================================"
+          echo "Executing Multi-Layered Defense Benchmark..."
+          echo "========================================================"
+          python3 ai_defense_harness.py
+
+      - name: Run Threat Intelligence & Clustering Pipeline (RQ1/RQ2)
+        run: |
+          echo "========================================================"
+          echo "Executing Threat Ingestion & Deduplication Pipeline..."
+          echo "========================================================"
+          python3 threat_intelligence_pipeline.py
+
+      - name: Run AI Red Team Vulnerability Prober (Safe Probing)
+        run: |
+          echo "========================================================"
+          echo "Executing Safe Red Team Probing Harness..."
+          echo "========================================================"
+          python3 ai_red_team_prober.py --mode simulation --output ./probe_results.json
+
+      - name: Upload Simulation Audit Logs as Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: simulation-audit-results
+          path: |
+            *.json
+          retention-days: 30
