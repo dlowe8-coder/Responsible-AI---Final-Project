@@ -26,10 +26,6 @@ jobs:
           python -m pip install --upgrade pip
           pip install numpy scikit-learn
 
-      - name: Create Results Staging Directory
-        run: |
-          mkdir -p simulation-results
-
       - name: Run Layered Defense Benchmark (RQ3)
         run: |
           echo "========================================================"
@@ -51,17 +47,23 @@ jobs:
           echo "========================================================"
           python3 ai_red_team_prober.py --mode simulation --output ./probe_results.json
 
-      - name: Gather Results to simulation-results Folder
+      - name: Stage Logs and Generate .txt Copies
         if: always()
         run: |
-          cp -v *.json simulation-results/ 2>/dev/null || true
+          mkdir -p simulation-results
+          cp -f *.json simulation-results/ 2>/dev/null || true
+          for f in simulation-results/*.json; do
+            if [ -f "$f" ]; then
+              cp "$f" "${f%.json}.txt"
+            fi
+          done
+          echo "Staged files ready for export:"
+          ls -la simulation-results/
 
       - name: Upload Simulation Audit Logs as Artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: simulation-audit-results
-          path: |
-            simulation-results/*.json
-            *.json
+          path: simulation-results/*
           retention-days: 30
