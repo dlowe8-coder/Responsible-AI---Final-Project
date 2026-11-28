@@ -14,3 +14,4 @@ ai\_red\_team\_prober.py
 └── 5\. Audit Logging &amp; Executive Reporting (Emits structured JSON and console summaries)    
 To run the code you will need to select which branch you want (Either V4 or V5, V4 runs in about 1 minute and V5 takes about 8)
 Once you've selected a branch go to the Actions tab and click run workflow.
+When the workflow is complete it will generate an artifact that contains the 3 log files for deeper analysis. 
