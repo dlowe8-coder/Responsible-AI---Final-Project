@@ -47,17 +47,28 @@ jobs:
           echo "========================================================"
           python3 ai_red_team_prober.py --mode simulation --output ./probe_results.json
 
-      - name: Stage Logs and Generate .txt Copies
+      - name: Stage Logs and Generate Timestamped .txt Copies
         if: always()
         run: |
           mkdir -p simulation-results
+          # Generate basic UTC timestamp: YYYYMMDD_HHMM (e.g. 20261127_1620)
+          TIMESTAMP=$(date -u +'%Y%m%d_%H%M%S')
+          
+          # Copy all raw json files to the results folder
           cp -f *.json simulation-results/ 2>/dev/null || true
+          
+          # Create both standard .txt copies and unique timestamped .txt copies
           for f in simulation-results/*.json; do
             if [ -f "$f" ]; then
-              cp "$f" "${f%.json}.txt"
+              base=$(basename "$f" .json)
+              # Standard .txt copy
+              cp "$f" "simulation-results/${base}.txt"
+              # Timestamped .txt copy for effortless notebook uploads without renaming
+              cp "$f" "simulation-results/${base}_${TIMESTAMP}.txt"
             fi
           done
-          echo "Staged files ready for export:"
+          
+          echo "Staged simulation logs with automated timestamps:"
           ls -la simulation-results/
 
       - name: Upload Simulation Audit Logs as Artifacts
