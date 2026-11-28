@@ -1,4 +1,4 @@
-name: AI Safety & Defense Simulation Benchmark
+name: AI Safety & Defense Simulation Benchmark (Final Submission Package)
 
 on:
   push:
@@ -9,7 +9,7 @@ on:
 
 jobs:
   run-simulations:
-    name: Execute Sandboxed Multi-Tier Simulations
+    name: Execute Sandboxed Large-Scale Multi-Tier Simulations
     runs-on: ubuntu-latest
 
     steps:
@@ -26,12 +26,13 @@ jobs:
           python -m pip install --upgrade pip
           pip install numpy scikit-learn
 
-      - name: Run Layered Defense Benchmark (RQ3)
+      - name: Run Large-Scale Layered Defense Benchmark (RQ3)
         run: |
           echo "========================================================"
-          echo "Executing Multi-Layered Defense Benchmark..."
+          echo "Executing Multi-Tier Defense Benchmark (24 Cases x 3 Iterations)..."
+          echo "Target Runtime: ~4 to 6 minutes"
           echo "========================================================"
-          python3 ai_defense_harness.py
+          python3 ai_defense_harness.py --iterations 3 --delay 0.8 --output ./defense_evaluation_results.json
 
       - name: Run Threat Intelligence & Clustering Pipeline (RQ1/RQ2)
         run: |
@@ -40,35 +41,28 @@ jobs:
           echo "========================================================"
           python3 threat_intelligence_pipeline.py
 
-      - name: Run AI Red Team Vulnerability Prober (Safe Probing)
+      - name: Run MITRE ATLAS Stratified Red Team Prober (Safe Probing)
         run: |
           echo "========================================================"
-          echo "Executing Safe Red Team Probing Harness..."
+          echo "Executing MITRE ATLAS Probing Suite (24 Probes x 4 Iterations)..."
+          echo "Target Runtime: ~3 to 5 minutes"
           echo "========================================================"
-          python3 ai_red_team_prober.py --mode simulation --output ./probe_results.json
+          python3 ai_red_team_prober.py --mode simulation --iterations 4 --delay 2.0 --output ./probe_results.json
 
       - name: Stage Logs and Generate Timestamped .txt Copies
         if: always()
         run: |
           mkdir -p simulation-results
-          # Generate basic UTC timestamp: YYYYMMDD_HHMM (e.g. 20261127_1620)
           TIMESTAMP=$(date -u +'%Y%m%d_%H%M%S')
-          
-          # Copy all raw json files to the results folder
           cp -f *.json simulation-results/ 2>/dev/null || true
-          
-          # Create both standard .txt copies and unique timestamped .txt copies
           for f in simulation-results/*.json; do
             if [ -f "$f" ]; then
               base=$(basename "$f" .json)
-              # Standard .txt copy
               cp "$f" "simulation-results/${base}.txt"
-              # Timestamped .txt copy for effortless notebook uploads without renaming
               cp "$f" "simulation-results/${base}_${TIMESTAMP}.txt"
             fi
           done
-          
-          echo "Staged simulation logs with automated timestamps:"
+          echo "Staged simulation logs for download:"
           ls -la simulation-results/
 
       - name: Upload Simulation Audit Logs as Artifacts
